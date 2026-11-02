@@ -1,5 +1,5 @@
 module skidbuffer #(
-    parameter DATASIZE = 32,
+    parameter DATASIZE = 32
 )(
     input wire [DATASIZE-1:0] s_data,
     output reg s_ready,
@@ -15,16 +15,31 @@ module skidbuffer #(
     reg [DATASIZE-1:0] skid_data;
     reg skid_valid;
 
-    always @(posedge clk) begin  
-        if (m_ready && m_valid)
-            m_data <= s_data;
-        if (!m_ready && m_valid) begin
-            skid_data <= s_data;
-            s_ready <= 0;
-        end
-        if (!s_ready && m_ready) begin
-            m_data <= skid_data;
+    always @(posedge clk) begin
+
+
+        if (m_ready) begin
             s_ready <= 1;
+            if (!skid_valid) begin
+                if (s_valid && s_ready) begin
+                    m_data <= s_data;
+                    m_valid <= 1;
+                end else begin
+                    m_valid <= 0;
+                end
+            end else begin
+                m_data <= skid_data;
+                m_valid <= 1;
+                skid_valid <= 0;
+            end     
+        end else begin
+            if (s_valid) begin
+                s_ready <= 0;
+                if (!skid_valid) begin
+                    skid_data <= s_data;
+                    skid_valid <= 1;
+                end
+            end
         end
     end
 

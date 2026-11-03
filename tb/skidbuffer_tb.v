@@ -36,7 +36,7 @@
 module skidbuffer_tb;
 
     parameter DATASIZE     = 32;
-    parameter INIT_DUT     = 1;    // 1: обнулить регистры DUT иерархически
+    parameter INIT_DUT     = 0;    // 1: обнулить регистры DUT иерархически
     parameter EXH_LEN      = 7;    // длина исчерпывающего перебора, тактов
     parameter STUCK_LIMIT  = 3;    // макс. тактов подряд: m_ready=1 и s_ready=0
     parameter MAX_ERR_PRINT = 20;
@@ -44,6 +44,8 @@ module skidbuffer_tb;
     // ------------------------------------------------------------------ DUT
     reg                 clk = 1'b0;
     always #5 clk = ~clk;
+
+    reg                 rst = 1'b0;
 
     reg  [DATASIZE-1:0] s_data;
     reg                 s_valid;
@@ -59,7 +61,8 @@ module skidbuffer_tb;
         .m_data (m_data),
         .m_ready(m_ready),
         .m_valid(m_valid),
-        .clk    (clk)
+        .clk    (clk),
+        .rst    (rst)
     );
 
     // ------------------------------------------------------- глобальное
@@ -300,6 +303,10 @@ module skidbuffer_tb;
             dut.m_valid    = 1'b0;
             dut.skid_valid = 1'b0;
         end
+
+        rst <= 1'b1;
+        repeat(1) @(posedge clk);
+        rst <= 1'b0;
 
         run(3);
         chk_en = 1'b1;

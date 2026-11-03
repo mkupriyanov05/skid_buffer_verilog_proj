@@ -9,7 +9,8 @@ module skidbuffer #(
     input wire m_ready,
     output reg m_valid,
 
-    input wire clk
+    input wire clk,
+    input wire rst    
 );
     
     reg [DATASIZE-1:0] skid_data;
@@ -17,8 +18,13 @@ module skidbuffer #(
 
     always @(posedge clk) begin
 
+        if (rst) begin
+            s_ready <= 1;
+            m_valid <= 0;
+            skid_valid <= 0;
+        end
 
-        if (m_ready) begin
+        else if (m_ready) begin
             s_ready <= 1;
             if (!skid_valid) begin
                 if (s_valid && s_ready) begin
